@@ -71,7 +71,7 @@ class CampawsApplicationTests {
             assertNotNull(dog.getFurColor(), dog.getName() + " has no fur color");
             assertTrue(dog.hasLastSeenLocation(), dog.getName() + " has no location");
         }
-        assertFalse(catalog.searchByName("mochi").isEmpty());
+        assertFalse(catalog.searchByName("coyo").isEmpty());
         // Every sample dog is on campus, so all are within 1 km of its center.
         assertEquals(5, catalog.findNearbyDogs(37.3490, -121.9395).size());
     }
