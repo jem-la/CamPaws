@@ -8,11 +8,13 @@ import { api } from '@/lib/api';
 import { type Dog } from '@/lib/dogs-store';
 import { distanceMeters, formatDistance } from '@/lib/geo';
 
+// Search distances in meters that the user can pick from.
 const RADII = [250, 500, 1000, 2000];
 
 type Coords = { latitude: number; longitude: number };
 type Found = { dog: Dog; meters: number };
 
+// "Dogs near me": asks for the phone's location, then lists dogs last seen within the chosen radius.
 export function NearbyPanel({
   dogs,
   onLocated,
@@ -44,6 +46,7 @@ export function NearbyPanel({
         longitude: coords.longitude,
       };
 
+      // The server finds the dogs; we match them back to the dogs already loaded in the app.
       const list = await api.nearbyDogs(here.latitude, here.longitude, r);
       const byId = new Map(dogs.map((dog) => [dog.id, dog]));
 
@@ -60,6 +63,7 @@ export function NearbyPanel({
           })),
       );
 
+      // Tell the map to zoom to the user's spot.
       onLocated?.(here, r);
     } catch (e) {
       setError((e as Error).message || 'Couldn’t find your location.');
@@ -80,6 +84,7 @@ export function NearbyPanel({
             accessibilityState={{ selected: r === radius }}
             onPress={() => {
               setRadius(r);
+              // If results are already showing, re-run the search with the new radius.
               if (found) void search(r);
             }}
             style={[styles.chip, r === radius && styles.chipOn]}>

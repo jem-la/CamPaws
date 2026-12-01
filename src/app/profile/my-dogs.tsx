@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth-store';
 import { refreshDogs, useDogsState } from '@/lib/dogs-store';
 
 /** Dogs the current user added to CamPaws. */
+// Lists the dogs the signed-in user has added, with a shortcut to add another.
 export default function MyDogsScreen() {
   const { dogs, status, error } = useDogsState();
   const { user } = useAuth();

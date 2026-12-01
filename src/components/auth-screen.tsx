@@ -6,8 +6,10 @@ import { Field, PrimaryButton, RED } from '@/components/form-field';
 import { api } from '@/lib/api';
 import { logIn, signUp } from '@/lib/auth-store';
 
+// The three forms this screen can show; switching modes just swaps which form is rendered.
 type Mode = 'login' | 'signup' | 'forgot';
 
+// Used if the server can't be reached to load its list. Keep in sync with AuthService.QUESTIONS.
 const FALLBACK_QUESTIONS = [
   'What is your favorite food at the SCU cafeteria?',
   'What is your favorite spot on the SCU campus?',
@@ -50,6 +52,7 @@ export function AuthScreen({ restoreError }: { restoreError?: string }) {
   );
 }
 
+// Shared submit handling for all three forms: tracks the busy flag and turns a thrown error into text.
 function useSubmit(action: () => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -67,6 +70,7 @@ function useSubmit(action: () => Promise<void>) {
   return { busy, error, run, setError };
 }
 
+// Email + password login, with a show/hide toggle for the password.
 function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -78,37 +82,46 @@ function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
 
   return (
     <View style={styles.form}>
-      <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@scu.edu" />
+      <Field
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        placeholder="you@scu.edu"
+      />
       <View>
-  <Field
-    label="Password"
-    value={password}
-    onChangeText={setPassword}
-    secureTextEntry={!showPassword}
-    textContentType="password"
-    onSubmitEditing={run}
-    placeholder="Your password"
-    style={{ paddingRight: 52 }}
-  />
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-    onPress={() => setShowPassword((visible) => !visible)}
-    style={{
-      position: 'absolute',
-      right: 4,
-      bottom: 14,
-      width: 44,
-      height: 46,
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
-      {'\u{1F441}\uFE0E'}
-    </Text>
-  </Pressable>
-</View>
+        <Field
+          label="Password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!showPassword}
+          textContentType="password"
+          onSubmitEditing={run}
+          placeholder="Your password"
+          style={{ paddingRight: 52 }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+          onPress={() => setShowPassword((visible) => !visible)}
+          style={{
+            position: 'absolute',
+            right: 4,
+            bottom: 14,
+            width: 44,
+            height: 46,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
+            {'\u{1F441}\uFE0E'}
+          </Text>
+        </Pressable>
+      </View>
       {error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton label="Log in" onPress={run} busy={busy} />
       <Pressable accessibilityRole="button" onPress={() => onSwitch('forgot')} hitSlop={8}>
@@ -123,6 +136,7 @@ function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   );
 }
 
+// Dropdown-style list for choosing a security question.
 function QuestionPicker({
   questions,
   value,
@@ -199,7 +213,13 @@ function SignUpForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
     if (!email.trim()) throw new Error('Enter your email.');
     if (password.length < 8) throw new Error('Password must be at least 8 characters.');
     if (!answer.trim()) throw new Error('Answer your security question.');
-    await signUp({ email: email.trim(), displayName: displayName.trim(), password, securityQuestion: question, securityAnswer: answer });
+    await signUp({
+      email: email.trim(),
+      displayName: displayName.trim(),
+      password,
+      securityQuestion: question,
+      securityAnswer: answer,
+    });
   });
 
   return (
@@ -208,42 +228,64 @@ function SignUpForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
         style={[styles.formTitle, { textAlign: 'center' }]}
         accessibilityRole="header"
       >
-         Create your account
+        Create your account
       </Text>
-      <Field label="Name" value={displayName} onChangeText={setDisplayName} textContentType="name" placeholder="Alex Lee" />
-      <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@scu.edu" />
+      <Field
+        label="Name"
+        value={displayName}
+        onChangeText={setDisplayName}
+        textContentType="name"
+        placeholder="Alex Lee"
+      />
+      <Field
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        placeholder="you@scu.edu"
+      />
       <View>
-  <Field
-    label="Password (8+ characters)"
-    value={password}
-    onChangeText={setPassword}
-    secureTextEntry={!showPassword}
-    textContentType="newPassword"
-    placeholder="Choose a password"
-    style={{ paddingRight: 52 }}
-  />
+        <Field
+          label="Password (8+ characters)"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!showPassword}
+          textContentType="newPassword"
+          placeholder="Choose a password"
+          style={{ paddingRight: 52 }}
+        />
 
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-    onPress={() => setShowPassword((visible) => !visible)}
-    style={{
-      position: 'absolute',
-      right: 4,
-      bottom: 14,
-      width: 44,
-      height: 46,
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
-      {'\u{1F441}\uFE0E'}
-    </Text>
-  </Pressable>
-</View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+          onPress={() => setShowPassword((visible) => !visible)}
+          style={{
+            position: 'absolute',
+            right: 4,
+            bottom: 14,
+            width: 44,
+            height: 46,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
+            {'\u{1F441}\uFE0E'}
+          </Text>
+        </Pressable>
+      </View>
       <QuestionPicker questions={questions} value={question} onChange={setQuestion} />
-      <Field label="Your answer" value={answer} onChangeText={setAnswer} autoCapitalize="none" placeholder="e.g. Pizza" onSubmitEditing={run} />
+      <Field
+        label="Your answer"
+        value={answer}
+        onChangeText={setAnswer}
+        autoCapitalize="none"
+        placeholder="e.g. Pizza"
+        onSubmitEditing={run}
+      />
       {error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton label="Create account" onPress={run} busy={busy} />
       <Pressable accessibilityRole="button" onPress={() => onSwitch('login')} hitSlop={8}>
@@ -275,7 +317,16 @@ function ForgotForm({ onSwitch, onDone }: { onSwitch: (m: Mode) => void; onDone:
   return (
     <View style={styles.form}>
       <Text style={styles.formTitle}>Reset your password</Text>
-      <Field label="Email" value={email} onChangeText={setEmail} editable={!question} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="you@scu.edu" />
+      <Field
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        editable={!question}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        placeholder="you@scu.edu"
+      />
       {!question ? (
         <>
           {step1.error && <Text style={styles.error}>{step1.error}</Text>}
@@ -285,7 +336,14 @@ function ForgotForm({ onSwitch, onDone }: { onSwitch: (m: Mode) => void; onDone:
         <>
           <Text style={styles.question}>{question}</Text>
           <Field label="Your answer" value={answer} onChangeText={setAnswer} autoCapitalize="none" />
-          <Field label="New password (8+ characters)" value={password} onChangeText={setPassword} secureTextEntry textContentType="newPassword" onSubmitEditing={step2.run} />
+          <Field
+            label="New password (8+ characters)"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType="newPassword"
+            onSubmitEditing={step2.run}
+          />
           {step2.error && <Text style={styles.error}>{step2.error}</Text>}
           <PrimaryButton label="Reset password" onPress={step2.run} busy={step2.busy} />
         </>

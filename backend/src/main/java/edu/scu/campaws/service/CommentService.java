@@ -10,10 +10,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+/** Comments on a dog's page. Anyone logged in can post; only the author can delete their own. */
 @Service
 public class CommentService {
     static final int MAX_LENGTH = 500;
 
+    // Shared query: joins users so each comment comes back with the author's display name.
     private static final String SELECT = """
             SELECT c.comment_id, c.dog_id, c.user_id, u.display_name, c.body, c.created_at
             FROM dog_comments c JOIN users u ON u.user_id = c.user_id

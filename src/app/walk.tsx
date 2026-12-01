@@ -15,6 +15,7 @@ import { distanceMeters, formatDistance, formatDuration } from '@/lib/geo';
 type Point = { latitude: number; longitude: number };
 type Active = { dogId: number; dogName: string; startedAt: Date; publicSharing: boolean; session?: StartWalkDto };
 
+// Walk tab: pick a dog, track distance and time with GPS, and optionally share an approximate pin.
 const MAX_ACCURACY_M = 25; // ignore readings less precise than this (indoors GPS is often worse)
 const MIN_STEP_M = 5; // GPS wobbles a few meters even when standing still
 const SHARE_EVERY_MS = 3 * 60 * 1000; // public walks update their map pin at most this often
@@ -78,6 +79,7 @@ export default function WalkScreen() {
   // Stop tracking if the screen goes away.
   useEffect(() => () => watcher.current?.remove(), []);
 
+  // Runs on every GPS reading. Weak or tiny movements are ignored so the distance doesn't creep up while standing still.
   const onPosition = (loc: Location.LocationObject) => {
     const { latitude, longitude, accuracy } = loc.coords;
     if (accuracy == null || accuracy > MAX_ACCURACY_M) return;
@@ -101,6 +103,7 @@ export default function WalkScreen() {
     }
   };
 
+  // Ask for permission, tell the server if the walk is public, then start watching the GPS.
   const start = async () => {
     if (!selected) return;
     setBusy(true);
@@ -139,6 +142,7 @@ export default function WalkScreen() {
     }
   };
 
+  // Stop tracking, close the live session on the server, and save the finished walk to history.
   const finish = async () => {
     const walk = active;
     if (!walk) return;

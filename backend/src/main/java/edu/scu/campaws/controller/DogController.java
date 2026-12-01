@@ -34,6 +34,7 @@ public class DogController {
         this.matcher = matcher;
     }
 
+    // Upload a photo to see if that dog is already on CamPaws before creating a duplicate profile.
     @PostMapping(value = "/match-photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public List<DogPhotoMatch> matchPhoto(
             @RequestHeader(name = "Authorization", required = false) String authorization,
@@ -57,6 +58,7 @@ public class DogController {
         return catalog.leaderboard().stream().map(DogProfileResponse::from).toList();
     }
 
+    // Dogs whose last-seen spot is within the radius (1 km unless the app asks for something else).
     @GetMapping("/nearby")
     public List<DogProfileResponse> nearbyDogs(
             @RequestParam double lat,
@@ -65,6 +67,7 @@ public class DogController {
         return catalog.findNearbyDogs(lat, lng, radiusMeters).stream().map(DogProfileResponse::from).toList();
     }
 
+    // Name/fur-color check used by the form as a quick warning when someone adds a dog.
     @GetMapping("/duplicates")
     public List<DogProfileResponse> possibleDuplicates(
             @RequestParam String name,
@@ -100,6 +103,7 @@ public class DogController {
         return DogProfileResponse.from(catalog.addDog(profile));
     }
 
+    // Anyone logged in can add a dog, but only the person who added it can change or remove it.
     @PutMapping("/{dogId}")
     public DogProfileResponse updateDog(
             @RequestHeader(name = "Authorization", required = false) String authorization,
@@ -162,6 +166,7 @@ public class DogController {
         return likes.likedDogIds(auth.currentUser(authorization).getUserId());
     }
 
+    // Each photo URL is run through Photo.uploadPhoto, which rejects bad links.
     private List<String> checkPhotos(DogProfileRequest request) {
         List<String> urls = request.photos();
         if (urls.size() > DogProfile.MAX_PHOTOS) {

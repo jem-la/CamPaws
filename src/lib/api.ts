@@ -6,6 +6,8 @@ import { Platform } from 'react-native';
 
 import { getToken } from '@/lib/session';
 
+// Everything the app says to the backend goes through this file: the URL, auth header, timeouts,
+// error handling and one small function per endpoint (see the `api` object at the bottom).
 const BACKEND_PORT = 8080;
 const TIMEOUT_MS = 20000;
 const UPLOAD_TIMEOUT_MS = 90000;
@@ -25,6 +27,7 @@ export function apiBaseUrl(): string {
   return Platform.OS === 'android' ? `http://10.0.2.2:${BACKEND_PORT}` : `http://localhost:${BACKEND_PORT}`;
 }
 
+// Error thrown for any failed request. `status` is the HTTP code when the server answered.
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -38,6 +41,8 @@ export class ApiError extends Error {
 const sendMultipart = (url: string, init: RequestInit): Promise<Response> =>
   expoFetch(url, init as Parameters<typeof expoFetch>[1]) as unknown as Promise<Response>;
 
+// Core fetch wrapper: adds the login token, gives up after a timeout, and turns the backend's
+// JSON error message into an ApiError the screens can show directly.
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -76,6 +81,7 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = TIME
   return body as T;
 }
 
+// Empty or non-JSON responses shouldn't crash the app, so parse failures just return undefined.
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -171,6 +177,7 @@ export type WalkStatsDto = {
   recent: WalkSummaryDto[];
 };
 
+// One function per backend endpoint. Screens call these instead of using fetch directly.
 export const api = {
   mapMarkers: () => request<MapMarkerDto[]>('/api/map/dogs'),
   startWalk: (body: { dogId: number; publicSharing: boolean; latitude?: number; longitude?: number }) =>

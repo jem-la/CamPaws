@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RED } from '@/components/dog-form';
 import { dogTint, furSwatches, refreshDogs, useDogsState } from '@/lib/dogs-store';
 
+// Explore tab: search every dog by name, with pull-to-refresh.
 export default function SearchDogsScreen() {
   const params = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(params.q ?? '');

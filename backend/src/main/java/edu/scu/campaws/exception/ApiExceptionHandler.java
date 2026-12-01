@@ -13,6 +13,10 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
+/**
+ * Turns exceptions thrown anywhere in the backend into JSON error responses, so services can just
+ * throw (bad input = 400, missing = 404, not logged in = 401, not yours = 403, clash = 409).
+ */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 

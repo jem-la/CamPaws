@@ -4,6 +4,8 @@ import { api, ApiError, type SignUpBody, type UserDto } from '@/lib/api';
 import { resetDogsState } from '@/lib/dogs-store';
 import { loadToken, saveToken } from '@/lib/session';
 
+// Who is logged in. This is a tiny store (no library): components subscribe through useAuth, and
+// setState tells them all to re-render.
 export type AuthState = {
   status: 'loading' | 'signedOut' | 'signedIn';
   user?: UserDto;
@@ -55,6 +57,7 @@ export async function restoreSession(): Promise<void> {
   }
 }
 
+// Saves the token and clears any dogs left over from the previous account.
 async function startSession(token: string, user: UserDto) {
   await saveToken(token);
   resetDogsState();

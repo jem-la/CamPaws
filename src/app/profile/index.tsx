@@ -109,6 +109,7 @@ function Row({ label, onPress, danger }: { label: string; onPress: () => void; d
   );
 }
 
+// Same idea as useSubmit in the login screen: runs an action and tracks busy, error and success text.
 function usePanel(action: () => Promise<string | void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -129,6 +130,7 @@ function usePanel(action: () => Promise<string | void>) {
   return { busy, error, ok, run };
 }
 
+// Change your name or email.
 function EditPanel({ onDone }: { onDone: () => void }) {
   const user = useUser();
   const [name, setName] = useState(user.displayName);
@@ -147,6 +149,7 @@ function EditPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+// Change your password (needs the current one).
 function PasswordPanel({ onDone }: { onDone: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -165,6 +168,7 @@ function PasswordPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
+// Permanently delete the account; asks for the password first.
 function DeletePanel() {
   const [password, setPassword] = useState('');
   const { busy, error, run } = usePanel(() => deleteAccount(password));

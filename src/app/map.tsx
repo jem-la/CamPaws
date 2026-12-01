@@ -9,15 +9,18 @@ import { NearbyPanel } from '@/components/nearby-panel';
 import { refreshDogs, useDogs } from '@/lib/dogs-store';
 import { useWalkers } from '@/lib/walkers';
 
+// Campus map tab: dog pins, anonymous walkers, and the "dogs near me" search underneath.
 export default function MapScreen() {
   const dogs = useDogs();
   const walkers = useWalkers();
   const [focus, setFocus] = useState<LiveMapProps['focus']>();
+  // Dogs without coordinates can't be drawn, so only count the ones that have a pin.
   const pinned = useMemo(
     () => dogs.filter((dog) => dog.latitude !== undefined).length,
     [dogs],
   );
 
+  // Reload dogs every time the tab is opened so new pins show up.
   useFocusEffect(
     useCallback(() => {
       refreshDogs();

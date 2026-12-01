@@ -45,8 +45,10 @@ public class DogPhotoMatcher {
     private static final Logger log = LoggerFactory.getLogger(DogPhotoMatcher.class);
     private static final String PHOTO_PATH = "/api/photos/";
     private static final int MAX_DOWNLOAD_BYTES = 10 * 1024 * 1024;
+    // DINOv2 wants a 224x224 crop taken from an image resized to 256 on its short side.
     private static final int SIZE = 224;
     private static final int RESIZE = 256;
+    // Standard ImageNet normalization values the model was trained with.
     private static final float[] MEAN = {0.485f, 0.456f, 0.406f};
     private static final float[] STD = {0.229f, 0.224f, 0.225f};
 
@@ -76,6 +78,7 @@ public class DogPhotoMatcher {
         this.modelPath = Path.of(model).toAbsolutePath().normalize();
     }
 
+    // Compares the uploaded photo with every saved dog photo and returns the close ones, best first.
     public List<DogPhotoMatch> match(byte[] image) throws IOException {
         if (!ensureLoaded()) return List.of();
         float[] query = embed(read(image));
@@ -98,6 +101,7 @@ public class DogPhotoMatcher {
         return matches;
     }
 
+    // Loads the model the first time it's needed. If anything goes wrong we just turn matching off.
     private synchronized boolean ensureLoaded() {
         if (loaded) return session != null;
         loaded = true;
@@ -117,6 +121,8 @@ public class DogPhotoMatcher {
         return session != null;
     }
 
+    // Embeddings are slow to compute, so each saved photo is only processed once.
+    // An empty array in the cache means "we tried and couldn't read this photo".
     private float[] storedEmbedding(String url) {
         if (url == null) return null;
         int at = url.indexOf(PHOTO_PATH);
@@ -165,6 +171,7 @@ public class DogPhotoMatcher {
         }
     }
 
+    // Turns a photo into a unit-length vector (the model's CLS token), so a dot product equals cosine similarity.
     private float[] embed(BufferedImage image) {
         if (image == null) return null;
         try (OnnxTensor input = OnnxTensor.createTensor(
@@ -184,6 +191,7 @@ public class DogPhotoMatcher {
         }
     }
 
+    // Resize, center-crop and normalize the image into the channel-first layout the model expects.
     private static float[] preprocess(BufferedImage src) {
         int w = src.getWidth(), h = src.getHeight();
         double scale = (double) RESIZE / Math.min(w, h);

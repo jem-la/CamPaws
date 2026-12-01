@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/auth-store';
 import { showAlert } from '@/lib/confirm';
 import { deleteDog, dogTint, furSwatches, PETTING_LABELS, toggleLike, useDog, useLiked } from '@/lib/dogs-store';
 
+// One dog's page: photo carousel, details, like button and comments. Owners also get edit/delete.
 export default function DogProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { dog, error } = useDog(id);
@@ -29,6 +30,7 @@ export default function DogProfileScreen() {
   const [commentsY, setCommentsY] = useState(0);
   const [commentCount, setCommentCount] = useState<number | undefined>();
 
+  // The dog may still be loading (or the id is wrong), so show a spinner or the error first.
   if (!dog) {
     return (
       <View style={styles.missing}>
@@ -40,6 +42,7 @@ export default function DogProfileScreen() {
 
   const photoWidth = Math.min(width, 480) - 40;
   const swatches = furSwatches(dog.furColor);
+  // Only the person who added the dog sees the edit and delete buttons.
   const isOwner = dog.ownerId !== undefined && dog.ownerId === user?.userId;
   const confirmDelete = () =>
     showAlert(`Delete ${dog.name}?`, 'This removes the profile, its likes and comments. This can’t be undone.', [

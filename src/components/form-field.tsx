@@ -1,9 +1,11 @@
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
+// The app's main accent color, used for buttons and highlights across screens.
 export const RED = '#c92e45';
 
 type FieldProps = TextInputProps & { label: string };
 
+// Labeled text input. Extra props (keyboardType, secureTextEntry, ...) pass straight to TextInput.
 export function Field({ label, style, ...props }: FieldProps) {
   return (
     <View style={styles.wrap}>
@@ -18,6 +20,7 @@ export function Field({ label, style, ...props }: FieldProps) {
   );
 }
 
+// Big rounded button. While busy it ignores taps so a form can't be submitted twice.
 export function PrimaryButton({
   label,
   onPress,

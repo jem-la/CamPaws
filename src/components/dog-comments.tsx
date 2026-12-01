@@ -6,6 +6,7 @@ import { api, type CommentDto } from '@/lib/api';
 import { useAuth } from '@/lib/auth-store';
 import { showAlert } from '@/lib/confirm';
 
+// Same limit as CommentService.MAX_LENGTH on the backend.
 const MAX_LENGTH = 500;
 
 /** "3 min ago", "2 h ago", "4 days ago", or the date for older comments. */
@@ -28,6 +29,7 @@ export function DogComments({ dogId, onCountChange }: { dogId: string; onCountCh
   const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
 
+  // `active` stops a late response from updating the screen after we've moved to another dog.
   useEffect(() => {
     let active = true;
     api
@@ -43,6 +45,7 @@ export function DogComments({ dogId, onCountChange }: { dogId: string; onCountCh
     if (comments) onCountChange?.(comments.length);
   }, [comments, onCountChange]);
 
+  // New comments are added to the list straight from the server's reply, no reload needed.
   const post = async () => {
     const body = text.trim();
     if (!body) return;

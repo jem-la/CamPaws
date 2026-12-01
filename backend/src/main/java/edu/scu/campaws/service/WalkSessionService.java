@@ -25,8 +25,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Keeps track of walks that are happening right now. Sessions live in memory only, so a restart
+ * clears them. The privacy rules matter most here: a walk can be private (nothing is kept) or
+ * public, and public walks only ever show up on the map as a rounded, anonymous marker.
+ */
 @Service
 public class WalkSessionService {
+    // If a public walker hasn't sent a location for this long, we stop showing them.
     static final Duration MAX_AGE = Duration.ofMinutes(10);
 
     private static final String PUBLIC_LABEL = "Dog nearby";
@@ -56,6 +62,7 @@ public class WalkSessionService {
         this.clock = clock;
     }
 
+    // Starts a walk. Coordinates are only read (and stored) if the walker chose public sharing.
     public StartWalkResponse startWalk(int userId, int dogId, boolean publicSharing, Double latitude,
                                        Double longitude) {
         if (dogId <= 0) {
@@ -90,6 +97,7 @@ public class WalkSessionService {
         return new StartWalkResponse(id, publicSharing, message);
     }
 
+    // Called while walking to move the marker. Only the walk's owner may do this.
     public void updateLocation(int walkId, int userId, Double latitude, Double longitude) {
         Session session = requireSession(walkId);
         checkOwner(session, userId);
@@ -112,6 +120,7 @@ public class WalkSessionService {
         }
     }
 
+    // Ends the walk and wipes any location we were holding for it.
     public void endWalk(int walkId, int userId) {
         Session session = requireSession(walkId);
         checkOwner(session, userId);
@@ -125,6 +134,7 @@ public class WalkSessionService {
         }
     }
 
+    // What the public map shows: active, shared walks only, with no dog or user info attached.
     public List<MapMarkerResponse> markers() {
         expireOld();
 
@@ -151,6 +161,7 @@ public class WalkSessionService {
         return markers;
     }
 
+    // Runs on a timer. Walkers who went quiet (app closed, lost signal) get dropped from the map.
     @Scheduled(fixedDelayString = "${campaws.map.cleanup-interval-ms:30000}")
     public void expireOld() {
         Instant cutoff = clock.instant().minus(MAX_AGE);
@@ -179,6 +190,7 @@ public class WalkSessionService {
         }
     }
 
+    // Snaps a coordinate to a coarse grid (about 300 m by default) so the exact spot isn't exposed.
     private double roundCoordinate(double coordinate, double grid, double min, double max) {
         double rounded = Math.round(coordinate / grid) * grid;
         return Math.max(min, Math.min(max, rounded));

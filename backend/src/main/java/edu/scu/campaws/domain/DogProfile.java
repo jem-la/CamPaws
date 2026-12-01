@@ -16,6 +16,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+/**
+ * One dog on campus. Setters check their input (name length, photo URLs, coordinates) so a bad
+ * profile can't be saved no matter which controller builds it.
+ */
 // last_seen_point (PostGIS) is computed by the database from the lat/lng columns, so it is not mapped here.
 @Entity
 @Table(name = "dogs")

@@ -13,6 +13,7 @@ export function LiveMap({ dogs, walkers, height, preview, onPress, focus, route 
 
   useEffect(() => {
     if (!focus) return;
+    // About 111 km per degree of latitude; the x3 leaves some room around the circle.
     const delta = (focus.radiusMeters / 111_000) * 3;
     mapRef.current?.animateToRegion({ ...focus, latitudeDelta: delta, longitudeDelta: delta }, 500);
   }, [focus]);
@@ -55,6 +56,7 @@ export function LiveMap({ dogs, walkers, height, preview, onPress, focus, route 
     </MapView>
   );
 
+  // In preview mode (the small map on the home screen) taps open the full map instead of moving it.
   if (!preview) return map;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel="Open the campus map" onPress={onPress}>

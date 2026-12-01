@@ -15,6 +15,10 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ * Saves uploaded dog photos as files on disk. Files get a random name, so the original filename
+ * (and anything odd in it) is never used.
+ */
 @Service
 public class PhotoStorage {
     private static final Map<String, String> EXTENSIONS = Map.of(
@@ -25,6 +29,7 @@ public class PhotoStorage {
             "image/heif", "heif",
             "image/gif", "gif"
     );
+    // Matches exactly what store() produces: a UUID plus a known extension.
     private static final Pattern STORED_NAME = Pattern.compile("[0-9a-f\\-]{36}\\.(jpg|png|webp|heic|heif|gif)");
 
     private final Path directory;
@@ -33,6 +38,7 @@ public class PhotoStorage {
         this.directory = Path.of(directory).toAbsolutePath().normalize();
     }
 
+    // Checks the upload is an image type we allow, then saves it and returns the new file name.
     public String store(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("Choose a photo to upload.");

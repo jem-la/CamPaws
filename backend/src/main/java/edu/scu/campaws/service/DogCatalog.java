@@ -12,10 +12,16 @@ import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+/**
+ * The one place the rest of the backend goes to read or change dog profiles. It adds the checks
+ * (valid ids, search limits) that the database layer doesn't do. Methods are read-only unless
+ * they're marked @Transactional.
+ */
 @Service
 @Transactional(readOnly = true)
 public class DogCatalog {
     public static final double DEFAULT_NEARBY_METERS = 1000;
+    // Stops someone asking for the whole planet in one query.
     public static final double MAX_NEARBY_METERS = 50_000;
 
     private final DogRepository dogs;
@@ -75,6 +81,7 @@ public class DogCatalog {
         return dogs.findAllByOrderByDogId();
     }
 
+    // Search by name (partial match) and, optionally, only dogs that can or can't be petted.
     public List<DogProfile> findDogs(String query, Boolean canBePetted) {
         String q = normalizeFilter(query);
         String pattern = q == null ? "" : escapeLike(q);
@@ -95,6 +102,7 @@ public class DogCatalog {
         return findNearbyDogs(latitude, longitude, DEFAULT_NEARBY_METERS);
     }
 
+    // Uses the PostGIS distance query in DogRepository, so the radius is real meters.
     public List<DogProfile> findNearbyDogs(double latitude, double longitude, double radiusMeters) {
         DogProfile.validateCoordinates(latitude, longitude);
         if (!Double.isFinite(radiusMeters) || radiusMeters <= 0 || radiusMeters > MAX_NEARBY_METERS) {
@@ -129,6 +137,7 @@ public class DogCatalog {
         return results;
     }
 
+    // The increment happens in the database in one step, so two quick likes can't overwrite each other.
     @Transactional
     public DogProfile likeDog(int dogId) {
         requireById(dogId);

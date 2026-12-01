@@ -18,8 +18,10 @@ import { showAlert } from "@/lib/confirm";
 import { rankByLikes, refreshDogs, useDogsState } from "@/lib/dogs-store";
 import { useWalkers } from "@/lib/walkers";
 
+// How many top-liked dogs to show when the search box is empty.
 const FEATURED_COUNT = 3;
 
+// Home tab: greeting, search, a small map preview and the most-liked dogs.
 export default function HomeScreen() {
   const { dogs, status, error } = useDogsState();
   const [query, setQuery] = useState("");
@@ -39,10 +41,12 @@ export default function HomeScreen() {
     () => (q ? ranked.filter((d) => d.name.toLowerCase().includes(q)) : ranked),
     [ranked, q],
   );
+  // While searching show every match, otherwise just the top few.
   const visible = q ? matches : matches.slice(0, FEATURED_COUNT);
   const firstName = (user?.displayName ?? "").split(" ")[0];
   const firstLoad = status === "loading" && dogs.length === 0;
 
+  // Hand the search text over to the full Explore screen.
   const openSearch = () =>
     router.push({ pathname: "/explore", params: q ? { q: query.trim() } : {} });
 

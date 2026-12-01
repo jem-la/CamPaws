@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DogCard, RED } from '@/components/dog-profile-card';
 import { rankByLikes, refreshDogs, useDogsState } from '@/lib/dogs-store';
 
+// Dogs ranked from most to least liked.
 export default function LeaderboardScreen() {
   const { dogs, status, error } = useDogsState();
   const ranked = useMemo(() => rankByLikes(dogs), [dogs]);

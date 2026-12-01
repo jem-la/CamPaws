@@ -19,6 +19,7 @@ const iconPaths: Record<TabName, string> = {
   profile: 'M16 7a4 4 0 1 0-8 0 4 4 0 0 0 8 0z M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
 };
 
+// Web tab bar built with expo-router's headless tabs, since the native tab bar isn't available in browsers.
 export default function AppTabs() {
   return (
     <Tabs>

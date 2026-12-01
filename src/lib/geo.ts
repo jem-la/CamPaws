@@ -1,6 +1,7 @@
 /** Santa Clara University, the default map center. */
 export const SCU_CENTER = { latitude: 37.3496, longitude: -121.939 };
 
+// Mean radius of the Earth, used by the distance formula below.
 const EARTH_RADIUS_M = 6_371_000;
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -12,11 +13,13 @@ export function distanceMeters(a: { latitude: number; longitude: number }, b: { 
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+// Rounds to the nearest 10 m under a kilometer, otherwise shows km ("350 m", "1.2 km").
 export function formatDistance(meters: number): string {
   if (meters < 1000) return `${Math.round(meters / 10) * 10} m`;
   return `${(meters / 1000).toFixed(meters < 10_000 ? 1 : 0)} km`;
 }
 
+// Turns seconds into a stopwatch style string ("4:05", or "1h 02m" once it passes an hour).
 export function formatDuration(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
   const h = Math.floor(s / 3600);

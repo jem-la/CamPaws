@@ -13,6 +13,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Saves finished walks so a user can see their history and the leaderboard of recent walks.
+ * This is separate from WalkSessionService, which only tracks walks that are happening now.
+ */
 @Service
 public class WalkHistoryService {
     // Sanity limits for a single walk.
@@ -28,6 +32,7 @@ public class WalkHistoryService {
         this.catalog = catalog;
     }
 
+    // The app reports the walk after it ends, so the times and distance are checked before we trust them.
     @Transactional
     public WalkSummary save(int userId, SaveWalkRequest request) {
         if (request == null || request.startedAt() == null || request.endedAt() == null) {
@@ -37,6 +42,7 @@ public class WalkHistoryService {
         if (request.endedAt().isBefore(request.startedAt())) {
             throw new IllegalArgumentException("A walk can't end before it starts.");
         }
+        // 5 minutes of slack, in case the phone clock is slightly ahead of the server.
         if (request.endedAt().isAfter(now.plusSeconds(300))) {
             throw new IllegalArgumentException("A walk can't end in the future.");
         }

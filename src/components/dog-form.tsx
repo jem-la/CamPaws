@@ -29,6 +29,7 @@ import {
 } from '@/lib/dogs-store';
 
 export const RED = '#c92e45';
+// Same limit as DogProfile.MAX_PHOTOS on the backend.
 const MAX_PHOTOS = 5;
 
 type DogFormProps = {
@@ -40,13 +41,17 @@ type DogFormProps = {
   onSubmit: (value: DogInput) => void | Promise<void>;
 };
 
+// Starting values for the "add a dog" screen.
 export const EMPTY_DOG: DogInput = { name: '', photos: [], petting: 'ask' };
 
+// Picks just the editable fields from a saved dog, for pre-filling the edit screen.
 export function toDogInput(dog: Dog): DogInput {
   const { name, photos, furColor, temperament, petting, campusVisits, location, about, latitude, longitude } = dog;
   return { name, photos, furColor, temperament, petting, campusVisits, location, about, latitude, longitude };
 }
 
+// The form used both to add a new dog and to edit an existing one. The screen decides what
+// onSubmit does; this component only collects and validates the values.
 export function DogForm({ initial = EMPTY_DOG, submitLabel, notice, onChange, onSubmit }: DogFormProps) {
   const insets = useSafeAreaInsets();
   const [value, setValue] = useState<DogInput>(initial);
@@ -61,6 +66,7 @@ export function DogForm({ initial = EMPTY_DOG, submitLabel, notice, onChange, on
     if (error) setError(null);
   };
 
+  // Photos can come from the camera or the library. We stop at MAX_PHOTOS in total.
   const addPhotos = async (source: 'camera' | 'library') => {
     const remaining = MAX_PHOTOS - value.photos.length;
     if (remaining <= 0) return;
@@ -91,6 +97,7 @@ export function DogForm({ initial = EMPTY_DOG, submitLabel, notice, onChange, on
       showAlert('Photo limit reached', `You can add up to ${MAX_PHOTOS} photos.`);
       return;
     }
+    // Browsers have no camera/library choice to offer, so go straight to the file picker.
     if (Platform.OS === 'web') {
       addPhotos('library');
       return;
@@ -102,6 +109,7 @@ export function DogForm({ initial = EMPTY_DOG, submitLabel, notice, onChange, on
     ]);
   };
 
+  // "Pin my location": saves where the user is standing as the dog's last-seen spot.
   const [pinning, setPinning] = useState(false);
   const pinHere = async () => {
     setPinning(true);
@@ -127,6 +135,7 @@ export function DogForm({ initial = EMPTY_DOG, submitLabel, notice, onChange, on
   const removePhoto = (index: number) => set('photos', value.photos.filter((_, i) => i !== index));
 
   const submit = async () => {
+    // Check everything locally first so we don't make a request we know will be rejected.
     const problem = validateDog(value);
     if (problem) {
       setError(problem);

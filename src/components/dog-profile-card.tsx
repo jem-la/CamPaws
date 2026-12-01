@@ -18,6 +18,7 @@ export function DogCard({ dog, rank }: DogCardProps) {
   const swatches = furSwatches(dog.furColor);
   const liked = useLiked(dog.id);
 
+  // Tap the heart to like or unlike. A failure (offline, logged out) shows an alert.
   const like = () => {
     toggleLike(dog.id).catch((e: Error) => showAlert('Couldn’t like', e.message));
   };

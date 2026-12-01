@@ -9,6 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Likes are stored one row per (dog, user) so nobody can like the same dog twice. The counter on
+ * the dog is only bumped when a row is really added or removed.
+ */
 @Service
 public class LikeService {
     private final JdbcTemplate jdbc;
@@ -24,6 +28,7 @@ public class LikeService {
     @Transactional
     public DogProfile like(int dogId, int userId) {
         catalog.requireById(dogId);
+        // ON CONFLICT DO NOTHING makes a repeat tap harmless: inserted is 0 and the count stays put.
         int inserted = jdbc.update(
                 "INSERT INTO dog_likes (dog_id, user_id) VALUES (?, ?) ON CONFLICT DO NOTHING", dogId, userId);
         if (inserted == 1) {

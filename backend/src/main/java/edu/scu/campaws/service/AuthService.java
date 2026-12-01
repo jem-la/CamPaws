@@ -17,8 +17,13 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
+/**
+ * Handles accounts: sign up, login, logout, profile edits and password reset. Passwords are hashed
+ * with BCrypt, and a login hands back a random token that the app sends with every later request.
+ */
 @Service
 public class AuthService {
+    // The reset flow asks one of these, so users can recover an account without email.
     public static final List<String> QUESTIONS = List.of(
             "What is your favorite food at the SCU cafeteria?",
             "What is your favorite spot on the SCU campus?",
@@ -59,12 +64,14 @@ public class AuthService {
     @Transactional
     public AuthResponse login(String email, String password) {
         UserAccount user = users.findByEmail(lower(email)).orElse(null);
+        // Same message for a wrong email and a wrong password, so nobody can probe which emails exist.
         if (user == null || password == null || !encoder.matches(password, user.getPasswordHash())) {
             throw new UnauthorizedException("Wrong email or password.");
         }
         return new AuthResponse(newToken(user), toResponse(user));
     }
 
+    // Looks up who is calling from the "Authorization: Bearer <token>" header.
     @Transactional(readOnly = true)
     public UserAccount currentUser(String header) {
         return tokens.findById(tokenFrom(header))

@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { api, apiBaseUrl, type DogProfileDto, type DogProfileRequestDto } from '@/lib/api';
 
+// Shared list of dogs for every screen. Like auth-store, it's a small hand-rolled store:
+// screens read it with a hook, and any change notifies them all so they re-render together.
 export type PettingPolicy = 'ask' | 'yes' | 'no';
 
 export type Dog = {
@@ -62,6 +64,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
+// Small helpers: norm compares text loosely, opt turns blank strings into undefined.
 const norm = (v?: string) => (v ?? '').trim().toLowerCase();
 const opt = (v?: string | null) => (v && v.trim() ? v.trim() : undefined);
 
@@ -71,6 +74,7 @@ function reachablePhoto(url: string): string {
   return own ? `${apiBaseUrl()}${own[1]}` : url;
 }
 
+// Converts what the server sends into the shape the screens use.
 function fromDto(d: DogProfileDto): Dog {
   return {
     id: String(d.dogId),
@@ -90,6 +94,7 @@ function fromDto(d: DogProfileDto): Dog {
   };
 }
 
+// The reverse of fromDto: uploads any local photos first, then builds the body to send.
 async function toRequest(input: DogInput): Promise<DogProfileRequestDto> {
   // Upload sequentially so a slow connection isn't hit with five large uploads at once.
   const photoUrls: string[] = [];
@@ -110,6 +115,7 @@ async function toRequest(input: DogInput): Promise<DogProfileRequestDto> {
   };
 }
 
+// Replace a dog if we already have it, otherwise add it (new dogs go to the front when asked).
 function upsert(dog: Dog, { prepend = false } = {}) {
   const exists = state.dogs.some((d) => d.id === dog.id);
   setState({
@@ -121,6 +127,7 @@ function upsert(dog: Dog, { prepend = false } = {}) {
   });
 }
 
+// Quick checks before sending. The backend repeats these, so this is only for fast feedback.
 export function validateDog(input: DogInput): string | null {
   if (input.photos.length === 0) return 'Add at least one photo of the dog.';
   if (!input.name.trim()) return 'Give the dog a name.';
@@ -128,6 +135,7 @@ export function validateDog(input: DogInput): string | null {
   return null;
 }
 
+// If a refresh is already running, callers share it instead of starting a second request.
 let inFlight: Promise<void> | null = null;
 
 export function refreshDogs(): Promise<void> {
