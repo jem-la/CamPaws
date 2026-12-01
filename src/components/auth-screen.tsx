@@ -70,6 +70,7 @@ function useSubmit(action: () => Promise<void>) {
 function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const { busy, error, run } = useSubmit(async () => {
     if (!email.trim() || !password) throw new Error('Enter your email and password.');
     await logIn(email, password);
@@ -78,7 +79,36 @@ function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   return (
     <View style={styles.form}>
       <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@scu.edu" />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry textContentType="password" onSubmitEditing={run} placeholder="Your password" />
+      <View>
+  <Field
+    label="Password"
+    value={password}
+    onChangeText={setPassword}
+    secureTextEntry={!showPassword}
+    textContentType="password"
+    onSubmitEditing={run}
+    placeholder="Your password"
+    style={{ paddingRight: 52 }}
+  />
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+    onPress={() => setShowPassword((visible) => !visible)}
+    style={{
+      position: 'absolute',
+      right: 4,
+      bottom: 14,
+      width: 44,
+      height: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
+      {'\u{1F441}\uFE0E'}
+    </Text>
+  </Pressable>
+</View>
       {error && <Text style={styles.error}>{error}</Text>}
       <PrimaryButton label="Log in" onPress={run} busy={busy} />
       <Pressable accessibilityRole="button" onPress={() => onSwitch('forgot')} hitSlop={8}>
@@ -93,20 +123,52 @@ function LoginForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   );
 }
 
-function QuestionPicker({ questions, value, onChange }: { questions: string[]; value: string; onChange: (q: string) => void }) {
+function QuestionPicker({
+  questions,
+  value,
+  onChange,
+}: {
+  questions: string[];
+  value: string;
+  onChange: (q: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <View style={styles.pickerWrap}>
-      <Text style={styles.pickerLabel}>Security question (used if you forget your password)</Text>
-      {questions.map((q) => (
-        <Pressable
-          key={q}
-          accessibilityRole="radio"
-          accessibilityState={{ selected: q === value }}
-          onPress={() => onChange(q)}
-          style={[styles.choice, q === value && styles.choiceOn]}>
-          <Text style={[styles.choiceText, q === value && styles.choiceTextOn]}>{q}</Text>
-        </Pressable>
-      ))}
+      <Text style={styles.pickerLabel}>Security question</Text>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Security question: ${value}`}
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+        style={styles.choice}>
+        <Text style={styles.choiceText}>
+          {value || 'Choose a security question'} {expanded ? '▴' : '▾'}
+        </Text>
+      </Pressable>
+
+      {expanded &&
+        questions.map((question) => (
+          <Pressable
+            key={question}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: question === value }}
+            onPress={() => {
+              onChange(question);
+              setExpanded(false);
+            }}
+            style={[styles.choice, question === value && styles.choiceOn]}>
+            <Text
+              style={[
+                styles.choiceText,
+                question === value && styles.choiceTextOn,
+              ]}>
+              {question}
+            </Text>
+          </Pressable>
+        ))}
     </View>
   );
 }
@@ -116,6 +178,7 @@ function SignUpForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [question, setQuestion] = useState(FALLBACK_QUESTIONS[0]);
   const [answer, setAnswer] = useState('');
 
@@ -141,9 +204,44 @@ function SignUpForm({ onSwitch }: { onSwitch: (m: Mode) => void }) {
 
   return (
     <View style={styles.form}>
+      <Text
+        style={[styles.formTitle, { textAlign: 'center' }]}
+        accessibilityRole="header"
+      >
+         Create your account
+      </Text>
       <Field label="Name" value={displayName} onChangeText={setDisplayName} textContentType="name" placeholder="Alex Lee" />
       <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder="you@scu.edu" />
-      <Field label="Password (8+ characters)" value={password} onChangeText={setPassword} secureTextEntry textContentType="newPassword" placeholder="Choose a password" />
+      <View>
+  <Field
+    label="Password (8+ characters)"
+    value={password}
+    onChangeText={setPassword}
+    secureTextEntry={!showPassword}
+    textContentType="newPassword"
+    placeholder="Choose a password"
+    style={{ paddingRight: 52 }}
+  />
+
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+    onPress={() => setShowPassword((visible) => !visible)}
+    style={{
+      position: 'absolute',
+      right: 4,
+      bottom: 14,
+      width: 44,
+      height: 46,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <Text style={{ fontSize: 20, color: showPassword ? RED : '#6f666d' }}>
+      {'\u{1F441}\uFE0E'}
+    </Text>
+  </Pressable>
+</View>
       <QuestionPicker questions={questions} value={question} onChange={setQuestion} />
       <Field label="Your answer" value={answer} onChangeText={setAnswer} autoCapitalize="none" placeholder="e.g. Pizza" onSubmitEditing={run} />
       {error && <Text style={styles.error}>{error}</Text>}
